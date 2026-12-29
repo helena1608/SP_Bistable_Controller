@@ -25,7 +25,7 @@ os.makedirs("Plots_and_images", exist_ok=True)
 
 # =============================== parameters ====================================
 
-# geometry (rest length of the truss springs)
+# ---------------------- Initial parameters ----------------------------------
 alpha_init = 19.0
 d_init = 0.0954                    # only used to build the geometry / L0 (fixed rest length)
 h_init = np.tan(np.radians(alpha_init)) * d_init
@@ -38,7 +38,8 @@ M_TOT = 0.15
 
 # goal
 h_target = 0.3
-TOL = 0.01                         # a jump counts as "reached" if apex >= h_target - TOL
+
+# -------------------- Controller parameters --------------------------------
 
 # alpha is fixed
 alpha_min_deg, alpha_max_deg = alpha_init, alpha_init
@@ -50,24 +51,28 @@ D_RATE_MAX = 0.6
 stop_min, stop_max = -0.01, 0.02
 STOP_RATE_MAX = 0.2
 
+# --------------------- Screening ------------------------------------------
 # screening of the energy landscape
 span = 0.15
 N_REL = 1501
 d_screen_list = np.linspace(d_min, d_max, 30)
 dy_stop_screen = list(np.linspace(0.005, 0.01, 15))
+EFFICIENCY = 0.55                
+E_POT = M_TOT * 9.81 * h_target    # energy needed to reach h_target
+N_WORKERS = 3                      
+TOL = 0.01                         # a jump counts as "reached" if apex >= h_target - TOL
 
-# simple guesses
+# --------------------- Warm start --------------------------------------------
 K_HOLD = 4     
-REL_FLEXIBILITY = 0.0005
 NBR_GUESSES = 5
 d_land_list = (0.82 * L0_GEOM, 0.89 * L0_GEOM)     
-EFFICIENCY = 0.55                
 
-# Key-cycle
+# ------------------------ Key cycle constant ------------------------------
 JUMP_TEST = 0.05
 LOADED_TEST = 0.8
+REL_FLEXIBILITY = 0.0005
 
-# IPOPT
+# -------------------- IPOPT parameters ---------------------------------
 N = 30
 dt_physics = 0.001
 n_substeps = 30
@@ -85,12 +90,9 @@ ipopt_extra = {
 }
 OK = ("Solve_Succeeded", "Solved_To_Acceptable_Level") 
 
-N_WORKERS = 3                      # screening only
-
-E_POT = M_TOT * 9.81 * h_target    # energy needed to reach h_target
-
-EXTRA_SEGMENTS = 3        # extra N control steps (3 x 0.9 s) simulated after the horizon, controls held constant
-VIDEO_FPS = 15            # 30 = real time (0.03 s per frame ~ 33 fps); 15 = half speed
+# --------------------- Video constants -------------------------------------
+EXTRA_SEGMENTS = 3        # extra N control steps simulated after the horizon, controls held constant
+VIDEO_FPS = 15            
 
 # ============================== helpers ========================================
 
@@ -265,7 +267,6 @@ def run_mpc(dy_stop, d_start):
     print("\n".join(fmt_cand(c) for c in guesses[:NBR_GUESSES]), flush=True)
     best = guesses[0]
 
-    # one long solve from the best guess
     mpc._task_g[0] = (d_start - 5e-4, d_start + 5e-4)          # d[0] tie
     mpc._task_g[1] = (dy_stop - 5e-4, dy_stop + 5e-4)                # stop[0] tie
     w0 = np.concatenate([best["alpha"], best["d"], best["stop"]])
@@ -285,7 +286,7 @@ def run_mpc(dy_stop, d_start):
         status = "Exception"
         print(f"FAILED: {e}")
 
-    win = max([best] + finals, key=key_cycle)               # an MPC result only wins if it converged AND ranks higher
+    win = max([best] + finals, key=key_cycle)            
     row = dict(win)
     row.update(status=win.get("status", "guess"), mpc_status=status)
 

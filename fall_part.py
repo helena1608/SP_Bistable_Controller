@@ -237,7 +237,6 @@ def save_video(dy_stop, d_start, d, source):
     L0_best = best_tmpl.springs[topo.truss_idxs[0]].L0
     E = build_morph_energy_fn(best_tmpl, topo=topo, L0_fixed=L0_best)
 
-    # Put the rest of your animation code here, inside this guard.
     dt = dt_physics * n_substeps
 
     states = r.x_traj
@@ -317,7 +316,6 @@ def save_video(dy_stop, d_start, d, source):
         current_rel = relative_height(current)
         outer_y = np.mean(current[outer_y_indices])
 
-        # Sweep rel while holding the outer-node positions at this frame's values.
         sample_rel = np.unique(np.append(rel_grid, current_rel))
         sample_state = current.copy()
         energy_values = np.empty(len(sample_rel))

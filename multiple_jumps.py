@@ -438,7 +438,7 @@ if __name__ == "__main__":
         r_mean = np.nanmean(releasable[i][reached[i]]) if reached[i].any() else float("nan")
         print(f"  {dy:.4f} | {reached[i].mean():.2f} | {r_mean:.3f}")
 
-    # ---- 2. one MPC for one start pair -----------------------------------------------------
+    # ---- one MPC for one start pair -----------------------------------------------------
     dy_stop_pair, d_start_pair = choose_pair(dy_stop_list, releasable, reached)
     print(f"chosen pair dy_stop={dy_stop_pair:.4f}, d_start={d_start_pair:.4f}")
 
@@ -449,7 +449,7 @@ if __name__ == "__main__":
           "W_launch = motor work before the apex, W_cap = after it)")
     print_row(row)
 
-    # ---- 3. video of the result -------------------------------------------------------------
+    # ---- video of the result -------------------------------------------------------------
     if not (np.isfinite(row["apex"]) and np.isfinite(row["E_end"])):
         print("no finite result ; no video")
     else:

@@ -118,8 +118,6 @@ fig_diff, ax_diff = plt.subplots(figsize=(6, 4.8))
 ax_diff.set_facecolor("#ececec")                             # grey background shows through the monostable cells
 cf_diff = ax_diff.contourf(X, Y, energy_diff, levels=20, cmap="viridis")
 ax_diff.contour(X, Y, bistable, levels=[0.5], colors="red", linewidths=1.8)   # mono/bistable border
-#ax.contour(X, Y, energy_final, levels=[0.0], colors="red", linewidths=1.8)
-# fig.colorbar(cf, ax=ax, label="Elastic Energy [mJ]")
 fig_diff.colorbar(cf_diff, ax=ax_diff, label="E_barrier - final Elastic energy [mJ]")
 ax_diff.set_xlabel("foot half-separation d  [cm]")
 ax_diff.set_ylabel("stop of the dy [cm]")
@@ -133,8 +131,6 @@ fig_final, ax_final = plt.subplots(figsize=(6, 4.8))
 ax_final.set_facecolor("#ececec")                             # grey background shows through the monostable cells
 cf_final = ax_final.contourf(X, Y, energy_final, levels=20, cmap="viridis")
 ax_final.contour(X, Y, bistable, levels=[0.5], colors="red", linewidths=1.8)   # mono/bistable border
-#ax.contour(X, Y, energy_final, levels=[0.0], colors="red", linewidths=1.8)
-# fig.colorbar(cf, ax=ax, label="Elastic Energy [mJ]")
 fig_final.colorbar(cf_final, ax=ax_final, label="Final Elastic energy [mJ]")
 ax_final.set_xlabel("foot half-separation d  [cm]")
 ax_final.set_ylabel("stop of the dy [cm]")

@@ -29,7 +29,7 @@ def _build():
     x = ca.MX.sym("x", 4 * n)
     d_prev, d_next = ca.MX.sym("d_prev"), ca.MX.sym("d_next")
     L0, dy_stop = ca.MX.sym("L0"), ca.MX.sym("dy_stop")
-    template.dy_stop_max = dy_stop                       # symbolic -> runtime input
+    template.dy_stop_max = dy_stop                       
     u0, eps = ca.MX(0.0), 1e-3
     E_at = lambda s, d: morph_elastic_energy(template, topo, s, 0.0, d, L0_fixed=L0)
     def f(s, d):
@@ -68,7 +68,7 @@ def simulate_fall(alpha, d_init, d_test, dy_stop, foot_h=0.22, v_fall=-1.6, T=0.
     L0 = d_init / math.cos(alpha)            
     h = d_init * math.tan(alpha)            
 
-    # #because now the two wells are symmetrical, sometimes the lower well is the 2nd one, so we should put the smaller one for the position
+    #because now the two wells are symmetrical, sometimes the lower well is the 2nd one, so we should put the smaller one for the position
     rel = stable_well_rel(template, topo, alpha, d_test, which="low", L0_fixed=L0)
     if rel > 0:
         rel = stable_well_rel(template, topo, alpha, d_test, which="high", L0_fixed=L0)

@@ -65,7 +65,10 @@ N_PAIRS = 3
 REL_FLEXIBILITY = 0.0005
 MIN_SPREAD_D =  0.005
 MIN_SPREAD_DY = 0.002
+# potential energy
+E_POT = M_TOT * 9.81 * h_target                # energy needed to reach h_target
 
+# ------------------------- IPOPT parameters ------------------------------
 # parameters for IPOPT
 N = 15
 dt_physics = 0.0005
@@ -75,12 +78,6 @@ ipopt_tol = 1e-3
 N_WORKERS = 4
 OK = ("Solve_Succeeded", "Solved_To_Acceptable_Level")
 
-# parameters for the optimization
-K_FINALISTS = 2                       # how many dy_stop values get the full MPC treatment
-K_LAND = 3                            # touchdown at about 0.1 s = control step 3
-
-# potential energy
-E_POT = M_TOT * 9.81 * h_target                # energy needed to reach h_target
 
 
 def build(dy_stop, d_start=None, fast=False, light=False):
@@ -164,7 +161,7 @@ def warm_start(P, d_start, dy_stop):
 
     return out
 
-def screen_one(dy_stop):
+def screening(dy_stop):
 
     tmpl, topo, E = build(dy_stop, light=True)      # light build, with use_tors_springs = True
     
@@ -374,7 +371,7 @@ if __name__ == "__main__":
 
 # ----------------------- Screening ----------------------------------
     with ctx.Pool(min(N_WORKERS, len(dy_screen_list))) as pool:
-        screen = list(tqdm(pool.imap_unordered(screen_one, map(float, dy_screen_list)),
+        screen = list(tqdm(pool.imap_unordered(screening, map(float, dy_screen_list)),
                            total=len(dy_screen_list), desc="screening dy_stop"))
     screen.sort(key=lambda s: s[0])
     dy_stop_list = np.array([s[0] for s in screen])
@@ -400,10 +397,10 @@ if __name__ == "__main__":
         print("No (dy_start, d_start) reaches the target. Lower h_target or widen the grids.")
         raise SystemExit
 
-    pairs = np.argwhere(ok)                             # rows of (i_dy, j_d)
+    pairs = np.argwhere(ok)                             
     cost = np.array([snap_work[i, j] for i, j in pairs])
     chosen = []
-    for k in np.argsort(cost):                          # cheapest to trigger first
+    for k in np.argsort(cost):                          
         i, j = pairs[k]
         # keep the pairs spread out: >= 5 mm apart in d or >= 2 mm apart in dy
         if all(abs(d_screen_list[j] - d_screen_list[cj]) > MIN_SPREAD_D or abs(dy_stop_list[i] - dy_stop_list[ci]) > MIN_SPREAD_DY
@@ -416,8 +413,8 @@ if __name__ == "__main__":
     for i, j in chosen:
         start_pairs.setdefault(float(dy_stop_list[i]), []).append(float(d_screen_list[j]))
     print("MPC start pairs (dy_start: [d_start]):", {round(k, 4): [round(v, 4) for v in vs] for k, vs in start_pairs.items()})
-    jobs = list(start_pairs.items())                          # one job per dy_start (one build, several d)
-
+    jobs = list(start_pairs.items())                         
+    
 # -------------------------------- MPC ------------------------------------------------------------
 
     with ctx.Pool(min(N_WORKERS, len(jobs))) as pool:
