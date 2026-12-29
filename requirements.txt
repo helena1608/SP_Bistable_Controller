@@ -1,0 +1,5 @@
+# what the starting package needs. ffmpeg (for mp4 movies) is optional — pip can't install it,
+# grab it from your package manager if you want .mp4 instead of .gif.
+numpy
+matplotlib
+casadi
