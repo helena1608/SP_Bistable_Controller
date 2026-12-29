@@ -4,7 +4,7 @@ Bistable controller project with open-loop nonlinear trajectory optimization usi
 The controller starts from the loaded bistable, then the bistable jumps to a target height by converting the elastic energy into kinetic energy and snaps at landing, recapturing the kinetic energy of the fall in the elastic elements,
 
 ## Files
-'''
+~~~
 project/
 ├── README.md
 ├── requirements.txt
@@ -27,4 +27,4 @@ project/
 └── Plots_and_Images/           Plots and images folder
 └── logs/                       IPOPT logs folder (created when running)
 └── results/                    Results of the optimization
-'''
+~~~
